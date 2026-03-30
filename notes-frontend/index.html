@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aina's Personal Notes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4a6ee0; /* Warna biru modern */
+            --success: #2ecc71;
+            --warning: #f1c40f;
+            --danger: #e74c3c;
+            --bg-body: #f4f6f9;
+            --bg-card: #ffffff;
+            --text-main: #333;
+            --text-muted: #777;
+        }
+
+        * { box-sizing: border-box; }
+
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background-color: var(--bg-body); 
+            color: var(--text-main); 
+            margin: 0; padding: 20px; 
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        .container { width: 100%; max-width: 900px; }
+
+        h2.main-title { text-align: center; color: var(--primary); font-weight: 600; margin-bottom: 5px; }
+        .subtitle { text-align: center; color: var(--text-muted); margin-top: 0; margin-bottom: 30px; }
+
+        /* --- 2. Styling Form Area --- */
+        .form-section {
+            background-color: var(--bg-card);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+
+        .form-group { margin-bottom: 15px; }
+
+        input[type="text"], textarea, input[type="search"] { 
+            width: 100%; padding: 12px 15px; 
+            border: 2px solid #e1e8ed; border-radius: 8px; 
+            font-family: inherit; font-size: 14px; 
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus, textarea:focus, input[type="search"]:focus { 
+            border-color: var(--primary); outline: none; 
+        }
+
+        .btn-save { 
+            width: 100%; padding: 12px; 
+            background-color: var(--primary); color: white; 
+            border: none; border-radius: 8px; 
+            font-size: 16px; font-weight: 600; cursor: pointer; 
+            transition: background-color 0.3s, transform 0.1s; 
+        }
+
+        .btn-save:hover { background-color: #3b5bbf; }
+        .btn-save:active { transform: scale(0.98); }
+
+        /* --- 3. Styling Search & Stat Area --- */
+        .controls-section {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; flex-wrap: wrap; gap: 10px;
+        }
+
+        .search-wrapper { flex-grow: 1; max-width: 300px; }
+        .search-wrapper input { margin-bottom: 0; padding-left: 40px; } /* Space for icon */
+        
+        /* Simbol kaca pembesar sederhana */
+        .search-wrapper::before {
+            content: "🔍"; position: absolute; margin-top: 13px; margin-left: 15px; color: #aaa;
+        }
+
+        .notes-count { color: var(--text-muted); font-size: 14px; font-weight: 600; }
+
+        /* --- 4. Styling Notes Grid & Cards --- */
+        #notesGrid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .note-card { 
+            background-color: var(--bg-card);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.03);
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex; flex-direction: column; justify-content: space-between;
+            border-left: 5px solid transparent; /* Pastel accent */
+        }
+
+        /* Hover effect on card */
+        .note-card:hover { 
+            transform: translateY(-5px); 
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08); 
+        }
+
+        /* Variasi warna border pastel di kiri card */
+        .note-card:nth-child(4n+1) { border-left-color: #ffb3ba; } /* Pastel Pink */
+        .note-card:nth-child(4n+2) { border-left-color: #baffc9; } /* Pastel Green */
+        .note-card:nth-child(4n+3) { border-left-color: #bae1ff; } /* Pastel Blue */
+        .note-card:nth-child(4n+4) { border-left-color: #ffffba; } /* Pastel Yellow */
+
+        .note-card h3 { margin: 0 0 10px 0; font-size: 18px; font-weight: 600; color: #222; }
+        .note-card p { margin: 0 0 15px 0; font-size: 14px; color: #555; line-height: 1.6; flex-grow: 1; }
+        .note-card small { color: var(--text-muted); font-size: 12px; border-top: 1px solid #eee; padding-top: 10px; }
+
+        .btn-group { display: flex; gap: 8px; margin-top: 15px; justify-content: flex-end;}
+
+        .btn-action { 
+            padding: 6px 15px; font-size: 13px; font-weight: 600;
+            border: none; border-radius: 6px; cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-edit { background-color: #fff3cd; color: #856404; }
+        .btn-edit:hover { background-color: #ffeeba; }
+
+        .btn-delete { background-color: #f8d7da; color: #721c24; }
+        .btn-delete:hover { background-color: #f5c6cb; }
+
+    </style>
+</head>
+<body>
+    
+    <div class="container">
+        <h2 class="main-title">Aina's Personal Notes</h2>
+        <p class="subtitle">Simpan ide-ide brilianmu di sini ✨</p>
+        
+        <div class="form-section">
+            <input type="hidden" id="noteId">
+            <div class="form-group">
+                <input type="text" id="judul" placeholder="Judul Catatan (misal: Ide Proyek TCC)" required>
+            </div>
+            <div class="form-group">
+                <textarea id="isi" rows="4" placeholder="Tulis isinya di sini..." required></textarea>
+            </div>
+            <button onclick="saveNote()" class="btn-save">Simpan Catatan</button>
+        </div>
+
+        <div class="controls-section">
+            <div class="search-wrapper">
+                <input type="search" id="searchInput" placeholder="Cari catatan..." onkeyup="searchNotes()">
+            </div>
+            <div class="notes-count" id="notesCount">Total: 0 Catatan</div>
+        </div>
+
+        <div id="notesGrid">
+            </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://127.0.0.1:3000/notes';
+        // Variabel global untuk menampung semua catatan
+        let allNotes = [];
+
+        // 1. Fungsi READ: Ambil data
+        async function getNotes() {
+            try {
+                const response = await fetch(API_URL);
+                allNotes = await response.json(); // Simpan ke variabel global
+                displayNotes(allNotes); // Tampilkan
+            } catch (error) {
+                console.error("Gagal mengambil data:", error);
+                document.getElementById('notesGrid').innerHTML = '<p style="text-align:center; color:red;">Gagal terhubung ke backend.</p>';
+            }
+        }
+
+        // Fungsi bantu: Menampilkan catatan ke HTML (di-refactor biar bisa dipakai search)
+        function displayNotes(notesArray) {
+            const grid = document.getElementById('notesGrid');
+            const countLabel = document.getElementById('notesCount');
+            countLabel.innerText = `Total: ${notesArray.length} Catatan`;
+
+            if (notesArray.length === 0) {
+                grid.innerHTML = '<p style="text-align:center; color:#aaa; grid-column: 1/-1;">Belum ada catatan.</p>';
+                return;
+            }
+
+            let html = '';
+            notesArray.forEach(note => {
+                // Formatting tanggal lebih rapi (waktu saja)
+                const waktu = new Date(note.tanggal_dibuat).toLocaleTimeString('id-ID', {hour: '2-digit', minute:'2-digit'});
+                const tanggal = new Date(note.tanggal_dibuat).toLocaleDateString('id-ID', {day: 'numeric', month:'short', year:'numeric'});
+
+                html += `
+                    <div class="note-card">
+                        <div class="note-content">
+                            <h3>${note.judul}</h3>
+                            <p>${note.isi}</p>
+                        </div>
+                        <div class="note-footer">
+                            <small>📅 ${tanggal}, ${waktu}</small>
+                            <div class="btn-group">
+                                <button onclick="editNote(${note.id}, '${note.judul.replace(/'/g, "\\'")}', '${note.isi.replace(/'/g, "\\'")}')" class="btn-action btn-edit">Edit</button>
+                                <button onclick="deleteNote(${note.id})" class="btn-action btn-delete">Hapus</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            grid.innerHTML = html;
+        }
+
+        // NEW: Fitur Pencarian / Filter instant
+        function searchNotes() {
+            const keyword = document.getElementById('searchInput').value.toLowerCase();
+            // Filter data yang ada di variabel global 'allNotes'
+            const filteredNotes = allNotes.filter(note => {
+                return note.judul.toLowerCase().includes(keyword) || note.isi.toLowerCase().includes(keyword);
+            });
+            // Tampilkan hasil filter
+            displayNotes(filteredNotes);
+        }
+
+        // 2. Fungsi CREATE & UPDATE
+        async function saveNote() {
+            const id = document.getElementById('noteId').value;
+            const judul = document.getElementById('judul').value;
+            const isi = document.getElementById('isi').value;
+
+            if (!judul || !isi) return alert('Judul dan isi tidak boleh kosong!');
+
+            const method = id ? 'PUT' : 'POST';
+            const url = id ? `${API_URL}/${id}` : API_URL;
+
+            try {
+                await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ judul, isi })
+                });
+
+                document.getElementById('noteId').value = '';
+                document.getElementById('judul').value = '';
+                document.getElementById('isi').value = '';
+                
+                getNotes(); // Ambil ulang data terbaru
+            } catch (error) {
+                alert("Gagal menyimpan catatan.");
+            }
+        }
+
+        function editNote(id, judul, isi) {
+            // Scroll ke atas biar form kelihatan
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            document.getElementById('noteId').value = id;
+            document.getElementById('judul').value = judul;
+            document.getElementById('isi').value = isi;
+            
+            // Ubah teks tombol simpan biar user tau dia lagi ngedit
+            document.querySelector('.btn-save').innerText = 'Update Catatan';
+        }
+
+        // 3. Fungsi DELETE
+        async function deleteNote(id) {
+            if (confirm('Yakin ingin menghapus catatan ini?')) {
+                await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+                getNotes();
+            }
+        }
+
+        getNotes();
+    </script>
+</body>
+</html>
